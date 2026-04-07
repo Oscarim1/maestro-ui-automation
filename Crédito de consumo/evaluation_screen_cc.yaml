@@ -1,0 +1,13 @@
+appId: cl.bci.sismo.mach.automation
+---
+- tapOn: Créditos de consumo
+- assertVisible:
+    id: btn_simulate_your_loan
+- assertWithAI:
+    assertion: Consumer credit screen is displayed
+- tapOn:
+    id: btn_simulate_your_loan
+- tapOn:
+    id: btnBaseView
+- assertVisible: Ejemplo: 123456789
+

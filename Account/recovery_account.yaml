@@ -1,0 +1,50 @@
+appId: cl.bci.sismo.mach.automation
+env:
+  userFilter: '{"name":"r-credit-card-pay-ios"}'
+  code: 1234
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 10000
+
+# Paso 2: navegar hasta "Iniciar recuperación"
+- tapOn: Tengo cuenta
+- tapOn: 'Ejemplo: 123456789'
+- inputText: ${rut}
+- tapOn:
+    id: btnContinue
+- tapOn:
+    id: btnAccept
+
+# Paso 3: bypassar todos los challenges vía MongoDB
+# (el backend crea el documento al tocar "Iniciar recuperación")
+- runScript: ../scripts/bypass_all_challenges.js
+
+# La app avanza sola al detectar todos los challenges completados
+- waitForAnimationToEnd:
+    timeout: 5000
+
+- tapOn: Obtener código
+- waitForAnimationToEnd:
+    timeout: 5000
+- inputText: ${code}
+- tapOn: Continuar
+
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Crear nuevo PIN
+- tapOn: Crear mi PIN
+- tapOn: ${newPin1}
+- tapOn: ${newPin2}
+- tapOn: ${newPin3}
+- tapOn: ${newPin4}
+- tapOn: ${newPin1}
+- tapOn: ${newPin2}
+- tapOn: ${newPin3}
+- tapOn: ${newPin4}
+- waitForAnimationToEnd
+- assertVisible:
+    id: custom_nav_bottom_bar
+- assertVisible: Mi cuenta MACHBANK

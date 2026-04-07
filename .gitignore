@@ -1,0 +1,5 @@
+node_modules/
+.env
+.maestro/screenshots/
+.claude/settings.local.json
+fastlane/release/*.apk

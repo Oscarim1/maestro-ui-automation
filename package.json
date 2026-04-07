@@ -1,0 +1,18 @@
+{
+  "name": "new-workspace",
+  "version": "1.0.0",
+  "description": "Este proyecto contiene los flujos de automatización de pruebas UI para la aplicación móvil **MACH** (`cl.bci.sismo.mach.automation`) usando el framework [Maestro](https://maestro.mobile.dev/).",
+  "main": "index.js",
+  "scripts": {
+    "recovery": "node scripts/run.js Account/recovery_account.yaml",
+    "suite": "node scripts/run.js config.yaml"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.3.1",
+    "js-yaml": "^4.1.1",
+    "mongodb": "^7.1.0"
+  }
+}
