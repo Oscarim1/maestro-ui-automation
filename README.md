@@ -1,6 +1,6 @@
 # Maestro - Automatización de Pruebas Móviles (MACH)
 
-Este proyecto contiene los flujos de automatización de pruebas UI para la aplicación móvil **MACH** (`cl.bci.sismo.mach.automation`) usando el framework [Maestro](https://maestro.mobile.dev/).
+Framework de automatización UI para la app **MACHBANK**  usando [Maestro](https://maestro.mobile.dev/).
 
 ---
 
@@ -11,65 +11,54 @@ Este proyecto contiene los flujos de automatización de pruebas UI para la aplic
 3. [Configuración para iOS](#3-configuración-para-ios)
 4. [Configuración para Android](#4-configuración-para-android)
 5. [Estructura del proyecto](#5-estructura-del-proyecto)
-6. [Cómo ejecutar las pruebas](#6-cómo-ejecutar-las-pruebas)
-7. [Variables de entorno](#7-variables-de-entorno)
-8. [Descripción de los flujos](#8-descripción-de-los-flujos)
+6. [Arquitectura y patrones](#6-arquitectura-y-patrones)
+7. [Cómo ejecutar las pruebas](#7-cómo-ejecutar-las-pruebas)
+8. [Variables de entorno](#8-variables-de-entorno)
+9. [Descripción de los flujos](#9-descripción-de-los-flujos)
+10. [Troubleshooting](#troubleshooting)
 
 ---
 
 ## 1. Requisitos previos
 
-Antes de instalar Maestro, asegúrate de tener lo siguiente instalado:
-
 | Herramienta | Versión mínima | Para qué |
 |---|---|---|
 | macOS | 12+ (Monterey) | Sistema operativo |
 | Java (JDK) | 11+ | Requerido internamente por Maestro |
+| Node.js | 18+ | Orquestador `run.js` |
 | Xcode | 14+ | Pruebas en iOS Simulator |
 | Android Studio | Any | Pruebas en emulador y dispositivo Android |
 | idb | Latest | Conexión con dispositivos/simuladores iOS |
 
 ### Verificar Java
 
-Maestro requiere Java para funcionar. Verifica si está instalado:
-
 ```bash
 java -version
 ```
 
-Si no está instalado, descárgalo desde [https://adoptium.net](https://adoptium.net) o instálalo con Homebrew:
+Si no está instalado:
 
 ```bash
 brew install temurin
+```
+
+### Instalar dependencias Node.js
+
+```bash
+npm install
 ```
 
 ---
 
 ## 2. Instalación de Maestro
 
-Instala Maestro usando el script oficial:
-
 ```bash
 curl -Ls "https://get.maestro.mobile.dev" | bash
-```
-
-Luego recarga el shell para que el comando quede disponible:
-
-```bash
 source ~/.zshrc
-# o si usas bash:
-source ~/.bashrc
-```
-
-Verifica la instalación:
-
-```bash
 maestro --version
 ```
 
-### Actualizar Maestro
-
-Para actualizar a la versión más reciente:
+Para actualizar:
 
 ```bash
 maestro update
@@ -81,23 +70,14 @@ maestro update
 
 ### 3.1 Instalar Xcode
 
-Descarga e instala **Xcode** desde la App Store o desde [https://developer.apple.com/xcode](https://developer.apple.com/xcode).
-
-Acepta la licencia de Xcode:
+Descarga desde la App Store o [developer.apple.com/xcode](https://developer.apple.com/xcode).
 
 ```bash
 sudo xcodebuild -license accept
-```
-
-Instala las herramientas de línea de comandos:
-
-```bash
 xcode-select --install
 ```
 
-### 3.2 Instalar idb (iOS Device Bridge)
-
-`idb` es necesario para que Maestro pueda comunicarse con simuladores y dispositivos iOS:
+### 3.2 Instalar idb
 
 ```bash
 brew tap facebook/fb
@@ -107,44 +87,19 @@ pip3 install fb-idb
 
 ### 3.3 Iniciar el Simulador de iOS
 
-Abre el simulador desde Xcode:
-
-- **Xcode → Open Developer Tool → Simulator**
-
-O desde la línea de comandos, lista los simuladores disponibles:
-
 ```bash
 xcrun simctl list devices
-```
-
-Inicia un simulador específico (reemplaza `<UDID>` con el ID del dispositivo que quieres usar):
-
-```bash
 xcrun simctl boot <UDID>
 open -a Simulator
-```
-
-### 3.4 Instalar la app MACH en el simulador
-
-Con el simulador corriendo, arrastra y suelta el archivo `.app` de MACH en la ventana del simulador, o usa:
-
-```bash
-xcrun simctl install booted /ruta/a/MACH.app
 ```
 
 ---
 
 ## 4. Configuración para Android
 
-### 4.1 Instalar Android Studio
+### 4.1 Configurar ADB
 
-Descarga e instala Android Studio desde [https://developer.android.com/studio](https://developer.android.com/studio).
-
-### 4.2 Configurar ADB
-
-ADB (Android Debug Bridge) viene incluido con Android Studio. Agrégalo al PATH:
-
-Edita tu `~/.zshrc` (o `~/.bashrc`) y agrega:
+Agrega a tu `~/.zshrc`:
 
 ```bash
 export ANDROID_HOME=$HOME/Library/Android/sdk
@@ -152,58 +107,19 @@ export PATH=$PATH:$ANDROID_HOME/emulator
 export PATH=$PATH:$ANDROID_HOME/platform-tools
 ```
 
-Recarga el shell:
-
 ```bash
 source ~/.zshrc
-```
-
-Verifica que ADB esté disponible:
-
-```bash
 adb version
 ```
 
-### 4.3 Crear y levantar un emulador Android
+### 4.2 Dispositivo físico Android
 
-En Android Studio:
-
-1. Ve a **Tools → Device Manager**
-2. Haz clic en **Create Device**
-3. Selecciona un modelo (ej: Pixel 6) y una versión de Android
-4. Completa la configuración y haz clic en **Finish**
-5. Inicia el emulador haciendo clic en el ícono de play ▶
-
-O desde terminal:
+1. Activar **Opciones de desarrollador** (tocar "Número de compilación" 7 veces)
+2. Activar **Depuración USB**
+3. Conectar el dispositivo y aceptar el diálogo de autorización
 
 ```bash
-# Listar emuladores disponibles
-emulator -list-avds
-
-# Iniciar un emulador
-emulator -avd <nombre_del_avd>
-```
-
-### 4.4 Dispositivo físico Android
-
-Para conectar un dispositivo Android físico:
-
-1. En el dispositivo, ve a **Configuración → Acerca del teléfono** y toca **Número de compilación** 7 veces para activar las **Opciones de desarrollador**
-2. Ve a **Opciones de desarrollador** y activa **Depuración USB**
-3. Conecta el dispositivo con un cable USB
-4. Acepta el cuadro de diálogo de autorización en el dispositivo
-5. Verifica que ADB lo detecte:
-
-```bash
-adb devices
-```
-
-Deberías ver tu dispositivo listado como `device`.
-
-### 4.5 Instalar la app MACH en Android
-
-```bash
-adb install /ruta/a/mach.apk
+adb devices   # debe aparecer como "device", no "offline"
 ```
 
 ---
@@ -212,82 +128,137 @@ adb install /ruta/a/mach.apk
 
 ```
 new-workspace/
-├── README.md                              # Esta documentación
-├── config.yaml                            # Punto de entrada: suite de pruebas completa
-├── testAndroid.yaml                       # Flujo de recuperación de cuenta para Android (valores hardcodeados)
-├── prueba.yaml                            # Flujo de prueba rápida (SMS)
-├── prueba2.yaml                           # Flujo de prueba rápida (YouTube Music)
 ├── Account/
-│   └── recovery_account.yaml             # Flujo: Recuperación y login de cuenta
+│   └── recovery_account.yaml          # Flujo: Recuperación de cuenta
 ├── Crédito de consumo/
-│   └── evaluation_screen_cc.yaml         # Flujo: Pantalla de evaluación de crédito de consumo
-└── .maestro/
-    └── screenshots/                       # Capturas tomadas durante las ejecuciones
+│   ├── evaluation_screen_cc.yaml      # Flujo: Pantalla de evaluación de crédito
+│   └── eliminacion_pantalla_oferta_cc.yaml  # Flujo: Eliminación pantalla oferta CC
+├── scripts/
+│   ├── run.js                         # Orquestador principal
+│   ├── db.js                          # DAO — acceso a MongoDB
+│   └── bypass_all_challenges.js       # runScript: bypasea challenges de autenticación
+├── fastlane/
+│   └── release/                       # APKs para instalar antes de cada ejecución
+├── config.yaml                        # Suite de pruebas completa
+├── .env                               # Variables de entorno (no commitear)
+├── package.json
+└── README.md
 ```
 
 ---
 
-## 6. Cómo ejecutar las pruebas
+## 6. Arquitectura y patrones
 
-Antes de ejecutar, asegúrate de que el simulador/emulador o dispositivo esté encendido y la app MACH instalada.
+Este proyecto combina tres patrones:
 
-### Ejecutar la suite completa
+### Keyword-Driven Testing
+Los flujos YAML usan keywords predefinidos de Maestro (`tapOn`, `inputText`, `assertVisible`). El test declara **qué hacer**, no cómo hacerlo. No hay Page Objects ni clases de pantalla.
 
-```bash
-maestro test config.yaml
+### Orchestrator Pattern — `run.js`
+El orquestador Node.js coordina el ciclo completo antes y después de cada ejecución:
+1. Instala el APK más reciente desde `fastlane/release/`
+2. Obtiene datos del usuario desde MongoDB (`automation-results`)
+3. Obtiene el `machId` desde `account-service`
+4. Actualiza el email del usuario en `email-verification-service` (inbox temporal Maildrop)
+5. Levanta un HTTP server local (puerto 9000)
+6. Lanza Maestro inyectando todas las variables via `-e`
+7. Al finalizar, actualiza el PIN en MongoDB
+
+### Sidecar Proxy — HTTP server local
+Maestro corre en un sandbox de GraalVM sin acceso a MongoDB. El HTTP server actúa como proxy: los `runScript` del YAML hacen `http.get('localhost:9000/...')` para ejecutar operaciones de base de datos en tiempo real.
+
+```
+Maestro (sandbox GraalVM)
+        │  http.get localhost:9000
+        ▼
+HTTP Server (run.js)  ──►  MongoDB (automation cluster)
 ```
 
-Esto ejecuta en orden:
-1. Flujo de recuperación de cuenta
-2. Flujo de evaluación de crédito de consumo
+### DAO — `db.js`
+Encapsula toda la lógica de MongoDB detrás de funciones de negocio:
 
-### Ejecutar un flujo individual
+| Función | Base de datos | Descripción |
+|---|---|---|
+| `getUser(collection, filter)` | `automation-results` | Obtiene usuario de prueba |
+| `updateUser(collection, filter, update)` | `automation-results` | Actualiza PIN post-test |
+| `getMachIdByRut(rut)` | `account-service` | Resuelve machId desde RUT |
+| `updateEmailByMachId(machId, email)` | `email-verification-service` | Cambia email a inbox temporal |
+| `passAllChallenges(rut)` | `authentication-service` | Bypasea challenges Onfido vía DB |
+
+### Feature-Based Organization
+Las carpetas representan funcionalidades de negocio, no tipos de test ni pantallas:
+- `Account/` → flujos del módulo de cuenta
+- `Crédito de consumo/` → flujos del módulo de crédito
+
+---
+
+## 7. Cómo ejecutar las pruebas
+
+### Usando el orquestador (recomendado para flujos con MongoDB)
+
+El orquestador instala el APK, inyecta datos desde MongoDB y ejecuta el flow:
 
 ```bash
 # Recuperación de cuenta
-maestro test Account/recovery_account.yaml
+npm run recovery
 
-# Evaluación de crédito de consumo
+# Suite completa
+npm run suite
+```
+
+### Ejecutar directamente con Maestro (flujos sin MongoDB)
+
+```bash
 maestro test "Crédito de consumo/evaluation_screen_cc.yaml"
-
-# Flujo Android (valores hardcodeados)
-maestro test testAndroid.yaml
+maestro test "Crédito de consumo/eliminacion_pantalla_oferta_cc.yaml"
 ```
 
 ### Especificar dispositivo (cuando hay varios conectados)
 
 ```bash
-# iOS: usa el UDID del simulador
-maestro --device <UDID> test config.yaml
-
-# Android: usa el serial del dispositivo (de `adb devices`)
-maestro --device <SERIAL> test config.yaml
+maestro --device <SERIAL_O_UDID> test Account/recovery_account.yaml
 ```
 
-### Ver la UI de Maestro Studio (modo visual)
+### Modo visual — Maestro Studio
 
 ```bash
 maestro studio
 ```
 
-Abre una interfaz web en `http://localhost:9999` donde puedes explorar la jerarquía de vistas de la app e inspeccionar elementos.
+Abre una interfaz en `http://localhost:9999` para inspeccionar la jerarquía de vistas e identificar elementos.
 
-### Grabar video de la ejecución
+### Grabar video
 
 ```bash
-maestro record config.yaml
+maestro record Account/recovery_account.yaml
 ```
 
 ---
 
-## 7. Variables de entorno
+## 8. Variables de entorno
 
-Los flujos usan variables para datos sensibles o que cambian entre ejecuciones. Están definidas en la sección `env:` de cada archivo YAML y pueden sobreescribirse al momento de ejecutar.
+### `.env` (requerido)
 
-| Variable | Valor por defecto | Descripción |
+```env
+MONGO_URI=mongodb+srv://...            # Cluster automation-results (datos de usuario)
+MONGO_DB=automation-results
+AUTOMATION_MONGO_URI=mongodb+srv://... # Cluster automation (account-service, auth, email)
+JAVA_HOME=/ruta/a/jdk
+USER_FILTER={"name":"nombre-usuario"}  # Filtro por defecto para getUser
+```
+
+### Variables inyectadas por el orquestador a Maestro
+
+| Variable | Origen | Descripción |
 |---|---|---|
-| `${rut}` | `32326219-5` | RUT de la cuenta MACH de prueba |
-| `${code}` | `1234` | Código de verificación OTP |
+| `${rut}` | MongoDB | RUT del usuario de prueba |
+| `${pin1..4}` | MongoDB | PIN actual (4 dígitos separados) |
+| `${newPin1..4}` | Generado | Nuevo PIN aleatorio |
+| `${machId}` | account-service | ID único del usuario en MACH |
+| `${inbox}` | Generado | Nombre del inbox Maildrop temporal |
+| `${email}` | Generado | Email completo (`inbox<ts>@maildrop.cc`) |
+| `${bypassPort}` | run.js | Puerto del HTTP server local (9000) |
+| `${code}` | YAML env | Código OTP de verificación (1234) |
 
 ### Sobreescribir variables en tiempo de ejecución
 
@@ -297,90 +268,99 @@ maestro test Account/recovery_account.yaml -e rut=12345678-9 -e code=5678
 
 ---
 
-## 8. Descripción de los flujos
+## 9. Descripción de los flujos
 
-### `Account/recovery_account.yaml`
+### `Account/recovery_account.yaml` — Recuperación de cuenta
 
-Automatiza el flujo completo de **recuperación y login** de una cuenta MACH existente.
+Automatiza el flujo completo de recuperación de una cuenta MACH existente.
+
+**Requiere:** orquestador (`npm run recovery`)
 
 **Pasos:**
-1. Lanza la app MACH con estado limpio
-2. Toca **"Tengo cuenta"**
-3. Ingresa el RUT en el campo de texto
-4. Acepta los términos y condiciones
-5. Selecciona la opción de recuperación: **"No me llega el correo de MACH"**
-6. Omite la verificación por correo (**"Saltar mail"**)
-7. Ingresa las respuestas a las preguntas de seguridad (secuencia: 1, 3, 7, 9)
-8. Solicita y digita el código de verificación (`${code}`)
-9. Crea el PIN de 4 dígitos: **1-7-3-9** (repetido dos veces)
-10. Valida el login exitoso verificando la barra de navegación y la pantalla **"Mi cuenta MACH"**
+1. Instala APK y obtiene datos del usuario desde MongoDB (orquestador)
+2. Actualiza el email del usuario a un inbox Maildrop temporal (orquestador)
+3. Lanza la app con estado limpio
+4. Navega a "Tengo cuenta" → ingresa RUT → toca "Continuar"
+5. Toca "Iniciar recuperación" (`action_button`)
+6. Espera 10 segundos para que el backend cree el documento de autenticación
+7. Bypasea los challenges de Onfido directamente en MongoDB (`bypass_all_challenges.js`)
+8. Challenge de teléfono: toca "Obtener código" → ingresa `${code}` (1234) → "Continuar"
+9. Crea nuevo PIN (generado aleatoriamente por el orquestador)
+10. Valida pantalla principal (`custom_nav_bottom_bar` + "Mi cuenta MACH")
+11. Actualiza el PIN en MongoDB (orquestador)
+
+**Mecanismo de bypass de challenges:**
+
+El backend de MACH crea un documento en `authentication-service.authentications` con un array de challenges al tocar "Iniciar recuperación". El script `bypass_all_challenges.js` inserta los 3 challenges de Onfido (`request-automated-selfie`, `check-automated-selfie`, `get-result-automated-selfie`) como completados via HTTP server → MongoDB, antes de que la app los muestre.
 
 ---
 
-### `Crédito de consumo/evaluation_screen_cc.yaml`
+### `Crédito de consumo/evaluation_screen_cc.yaml` — Evaluación de crédito
 
-Automatiza la navegación hacia la **pantalla de evaluación de crédito de consumo**.
+Navega a la pantalla de evaluación de crédito de consumo y verifica los elementos principales.
 
-> **Nota:** Este flujo se ejecuta después de `recovery_account.yaml`, asumiendo que la sesión ya está iniciada.
+**Requiere:** sesión activa (ejecutar después de recuperación de cuenta)
 
 **Pasos:**
-1. Toca **"Créditos de consumo"** en el menú
-2. Verifica que el botón "Simular tu crédito" esté visible
-3. Valida con IA que la pantalla de crédito de consumo está siendo mostrada
-4. Toca el botón de simulación del crédito
+1. Toca "Créditos de consumo"
+2. Verifica botón `btn_simulate_your_loan`
+3. Valida con IA que la pantalla de crédito esté visible
+4. Toca el botón de simulación
 
 ---
 
-### `testAndroid.yaml`
+### `Crédito de consumo/eliminacion_pantalla_oferta_cc.yaml` — Eliminación pantalla oferta
 
-Variante del flujo de recuperación de cuenta para **Android**, con los valores de RUT y código hardcodeados directamente en el YAML (sin variables).
+Verifica el flujo de acceso directo a la calculadora sin pasar por la pantalla de oferta.
 
-**Diferencias con `recovery_account.yaml`:**
-- No usa variables `${rut}` ni `${code}`; los valores están fijos en el archivo
-- La secuencia de preguntas de seguridad es diferente: **4, 6, 6, 5**
-- No tiene las validaciones finales (`assertVisible`)
+**Caso de prueba:** Usuario elegible en Home toca acceso directo a créditos de consumo → se muestra lottie morado → redirige directo a calculadora (sin pantalla de oferta).
+
+**Pasos:**
+1. Toca "Créditos de consumo"
+2. Valida con IA que se muestra el lottie morado de carga
+3. Verifica pantalla de calculadora: "Simula tu crédito", monto pre-aprobado, "¿Cuánto necesitas?", "Continuar"
+4. Toca "Continuar" y verifica selector de variables: cuotas, mes del primer pago, "Simular"
 
 ---
 
 ## Troubleshooting
 
-### Maestro no detecta el simulador iOS
+### Error: `client.db is not a function`
+`db.js` retorna el cliente raw, no la DB. Usar `ensureAutomationClient()` y luego `client.db('nombre-db')`.
 
-Asegúrate de que `idb` esté instalado y corriendo:
+### Error: `No se encontró documento en 'emails'`
+Verificar que el `machId` existe en `email-verification-service.emails`. La base de datos correcta es `email-verification-service`, no `automation`.
 
-```bash
-idb list-targets
+### Error en runScript: `java.lang.Thread.sleep`
+No disponible en el sandbox GraalVM de Maestro. Usar busy-wait:
+```javascript
+var end = Date.now() + ms;
+while (Date.now() < end) {}
 ```
 
-Si no aparece el simulador, intenta:
+### Error: `response.statusCode` undefined en runScript
+`http` de Maestro no expone `statusCode`. Verificar errores parseando el body: `JSON.parse(response.body).error`.
 
+### Maestro no detecta el simulador iOS
 ```bash
+idb list-targets
 idb_companion --boot <UDID>
 ```
 
-### Error: "No devices found"
-
-- **iOS:** Verifica que el simulador esté abierto y en estado `Booted`
-- **Android:** Ejecuta `adb devices` y confirma que el dispositivo/emulador aparezca como `device` (no `offline`)
-
-### Maestro no encuentra elementos en pantalla
-
-1. Abre **Maestro Studio** (`maestro studio`) para inspeccionar la jerarquía de vistas
-2. Verifica que los textos o IDs en el YAML coincidan exactamente con los de la app
-3. Agrega `waitForAnimationToEnd` antes del `tapOn` si la app tiene animaciones de carga
-
-### La app no lanza en iOS
-
-Verifica que el `appId` en el YAML coincida con el bundle ID de la app instalada:
-
+### Error: "No devices found" en Android
 ```bash
-xcrun simctl listapps booted | grep mach
+adb devices   # debe aparecer como "device", no "offline"
 ```
+
+### Elemento no encontrado en pantalla
+1. Abrir `maestro studio` para inspeccionar la jerarquía de vistas
+2. Verificar que el texto o ID en el YAML coincida exactamente
+3. Agregar `waitForAnimationToEnd` antes del `tapOn`
 
 ---
 
-## Recursos útiles
+## Recursos
 
 - [Documentación oficial de Maestro](https://maestro.mobile.dev/docs)
 - [Referencia de comandos YAML](https://maestro.mobile.dev/api-reference)
-- [Maestro Cloud](https://cloud.mobile.dev) — Ejecuta pruebas en la nube
+- [Maestro Cloud](https://cloud.mobile.dev)
