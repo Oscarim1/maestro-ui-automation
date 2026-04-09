@@ -1,4 +1,4 @@
 appId: cl.bci.sismo.mach.automation
 ---
 - runFlow: "Account/recovery_account.yaml"
-- runFlow: "Crédito de consumo/evaluation_screen_cc.yaml"
+- runFlow: "Crédito de consumo/eliminacion_pantalla_oferta_cc.yaml"

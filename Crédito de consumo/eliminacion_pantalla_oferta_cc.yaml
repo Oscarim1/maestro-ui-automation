@@ -1,0 +1,17 @@
+appId: cl.bci.sismo.mach.automation
+---
+# CA1: Acceso a consumo - Usuario elegible en Home hace tap en acceso directo
+# THEN: se levanta lottie morado y se redirige directo a calculadora (sin pantalla de oferta)
+- tapOn: "Créditos de consumo"
+- assertWithAI:
+    assertion: A purple loading screen (lottie) is displayed
+- assertVisible: "Simula tu crédito"
+- assertVisible: "Tienes un crédito pre-aprobado de:"
+- assertVisible: "¿Cuanto necesitas?"
+- assertVisible: "Continuar"
+
+# CA2: Acceso a selector de variables - tap en "Continuar" desde calculadora
+- tapOn: "Continuar"
+- assertVisible: "¿En cuántas cuotas quieres pagar?"
+- assertVisible: "Elige mes del primer pago"
+- assertVisible: "Simular"
